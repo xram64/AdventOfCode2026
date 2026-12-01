@@ -7,13 +7,12 @@
 #   |~+~===~+==<>==+~===~+~===~+==<>==+~===~+~===~+==<>==+~===~+~|   #
 #   '^^^^"^^^^'^^^^"^^^^'^^^^"^^^^||^^^^"^^^^'^^^^"^^^^'^^^^"^^^^'   #
 #             __.-----------.___________________________             #
-#            |  |  Answers  |   Part 1:                 |            #
+#            |  |  Answers  |   Part 1: 145344468       |            #
 #            |  `-----------'   Part 2:                 |            #
 #            `------------------------------------------'            #
 #│∷∷∷∷∷∷∷∷∷∷∷∷∷∷∷▶◀∷∷∷∷∷∷∷∷∷∷∷∷∷∷∷▶◀∷∷∷∷∷∷∷∷∷∷∷∷∷∷∷▶◀∷∷∷∷∷∷∷∷∷∷∷∷∷∷∷│#
 
-#|:...: Notes :...:|#
-
+from collections import defaultdict
 
 def Setup(filename):
     with open(filename) as f:
@@ -25,7 +24,17 @@ def Setup(filename):
 #│  Part 1  │
 #╵----------'
 def Part1(input):
-    ...
+    # Count occurrences of ID numbers
+    id_counts: dict[int, int] = defaultdict(int)
+    for id in input:
+        id_counts[int(id)] += 1
+    
+    # Sort ID numbers by count
+    unique_ids = list(id_counts.keys())
+    unique_ids.sort(key=lambda x:id_counts[x], reverse=True)
+    
+    # Multiply three most common ID numbers
+    return unique_ids[0] * unique_ids[1] * unique_ids[2]
 
 
 #╷----------.
@@ -38,6 +47,6 @@ def Part2(input):
 if __name__ == "__main__":
     input = Setup('day01_input.txt')
     
-    # print(f"[Part 1] : {Part1(input)}")
+    print(f"[Part 1] Product of three most common ID numbers: {Part1(input)}")
     
     # print(f"[Part 2] : {Part2(input)}")

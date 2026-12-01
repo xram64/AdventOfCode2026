@@ -5,10 +5,5 @@
 
 ### Part 1
 ```
-[Part 1] 
-```
-
-### Part 2
-```
-[Part 2] 
+[Part 1] Product of three most common ID numbers: 145344468
 ```
