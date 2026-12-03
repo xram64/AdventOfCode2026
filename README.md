@@ -12,3 +12,11 @@
 ```
 [Part 2] Product of three least common ID numbers: 11290448
 ```
+
+
+## 📅 Day 2
+
+### Part 1
+```
+[Part 1] Total distance traveled for this program: 3225
+```
