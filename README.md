@@ -20,3 +20,8 @@
 ```
 [Part 1] Total distance traveled for this program: 3225
 ```
+
+### Part 2
+```
+[Part 2] Total distance traveled for this rearranged program: 5455
+```

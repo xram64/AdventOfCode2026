@@ -8,12 +8,13 @@
 #   '^^^^"^^^^'^^^^"^^^^'^^^^"^^^^||^^^^"^^^^'^^^^"^^^^'^^^^"^^^^'   #
 #             __.-----------.___________________________             #
 #            |  |  Answers  |   Part 1: 3225            |            #
-#            |  `-----------'   Part 2:                 |            #
+#            |  `-----------'   Part 2: 5455            |            #
 #            `------------------------------------------'            #
 #│∷∷∷∷∷∷∷∷∷∷∷∷∷∷∷▶◀∷∷∷∷∷∷∷∷∷∷∷∷∷∷∷▶◀∷∷∷∷∷∷∷∷∷∷∷∷∷∷∷▶◀∷∷∷∷∷∷∷∷∷∷∷∷∷∷∷│#
 
 
 from enum import Enum
+from collections import Counter
 
 def Setup(filename):
     with open(filename) as f:
@@ -41,6 +42,19 @@ def distance_to_waypoint(from_wp: Waypoint, to_wp: Waypoint):
     dist = (to_wp.value - from_wp.value) % 6
     return dist if (dist > 0) else 6
 
+def get_furthest_waypoint(current_wp: Waypoint, available_wps: Counter) -> Waypoint:
+    # Determine furthest available waypoint from the given position.
+    furthest_wp = None
+    furthest_dist = 0
+    
+    for wp in available_wps.keys():
+        if available_wps[wp] > 0 and distance_to_waypoint(current_wp, wp) > furthest_dist:
+                furthest_wp = wp
+                furthest_dist = distance_to_waypoint(current_wp, wp)
+    
+    if not furthest_wp: raise Exception('No furthest waypoint found')
+    return furthest_wp
+
 
 #╷----------.
 #│  Part 1  │
@@ -66,7 +80,24 @@ def Part1(input):
 #│  Part 2  │
 #╵----------'
 def Part2(input):
-    ...
+    instructions_str: list[str] = list(input[0])
+    instructions = [convert_to_waypoint(inst) for inst in instructions_str]
+    
+    # Treat the program as a pool of waypoint choices, which can be taken in any order.
+    available_instructions = Counter(instructions)
+    
+    current_wp = Waypoint.r  # Start at 'r'
+    total_distance = 0
+    while available_instructions.total() > 0:
+        # Determine furthest available waypoint.
+        furthest_wp = get_furthest_waypoint(current_wp, available_instructions)
+        
+        # Update total distance, current waypoint, and available instruction pool.
+        total_distance += distance_to_waypoint(current_wp, furthest_wp)
+        current_wp = furthest_wp
+        available_instructions.subtract([furthest_wp])
+
+    return total_distance
 
 
 if __name__ == "__main__":
@@ -74,4 +105,4 @@ if __name__ == "__main__":
     
     print(f"[Part 1] Total distance traveled for this program: {Part1(input)}")
     
-    # print(f"[Part 2] : {Part2(input)}")
+    print(f"[Part 2] Total distance traveled for this rearranged program: {Part2(input)}")
