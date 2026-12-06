@@ -33,3 +33,8 @@
 ```
 [Part 1] Number of tree squares in map: 427
 ```
+
+### Part 2
+```
+[Part 2] Number of tree squares with rotation in map: 2675
+```

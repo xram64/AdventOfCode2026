@@ -8,7 +8,7 @@
 #   '^^^^"^^^^'^^^^"^^^^'^^^^"^^^^||^^^^"^^^^'^^^^"^^^^'^^^^"^^^^'   #
 #             __.-----------.___________________________             #
 #            |  |  Answers  |   Part 1: 427             |            #
-#            |  `-----------'   Part 2:                 |            #
+#            |  `-----------'   Part 2: 2675            |            #
 #            `------------------------------------------'            #
 #│∷∷∷∷∷∷∷∷∷∷∷∷∷∷∷▶◀∷∷∷∷∷∷∷∷∷∷∷∷∷∷∷▶◀∷∷∷∷∷∷∷∷∷∷∷∷∷∷∷▶◀∷∷∷∷∷∷∷∷∷∷∷∷∷∷∷│#
 
@@ -97,11 +97,60 @@ def Part1(input):
 #│  Part 2  │
 #╵----------'
 def Part2(input):
-    ...
+    # For each (NW) tree, find every other tree to the right and on the same row or below.
+    # Calculate the [row, col] distance that must be moved to get to the new tree.
+    # Check the positions following the same (rotated) moves to confirm whether a square can be completed.
+    
+    TREE = '#'
+    forest = np.array([list(line) for line in input])
+    
+    tree_squares:list[TreeSquare] = []
+
+    # Construct a list of tree positions, as (r, c) coordinates.
+    trees: list[tuple[int,int]] = []
+    for row in range(forest.shape[0]):
+        for col in range(forest.shape[1]):
+            if forest[row, col] == TREE: trees.append((row, col))
+
+    # Iterate through tree positions and check for another tree in the same row.
+    for NW_tree in trees:
+        (NW_tree_row, NW_tree_col) = NW_tree
+        
+        # Boundary checks
+        if NW_tree_col >= forest.shape[1] - 1:
+            continue
+        if NW_tree_row >= forest.shape[0] - 2:
+            continue
+        
+        # Collect all subsequent trees in this or lower rows and rightward columns as this candidate NW tree.
+        N_trees_iter = np.nditer(forest[NW_tree_row:, NW_tree_col+1:], flags=['multi_index'])
+        for NE_tree_cell in N_trees_iter:
+            NE_tree_offset: tuple[int,int] = N_trees_iter.multi_index  # type: ignore
+            NE_tree = (NW_tree_row + NE_tree_offset[0], NW_tree_col+1 + NE_tree_offset[1])
+            
+            if NE_tree_cell == TREE:
+                # When a candidate NE tree is found, calculate the distance pattern (exact steps horizontally and vertically).
+                dist_right = NE_tree[1] - NW_tree[1]
+                dist_down = NE_tree[0] - NW_tree[0]
+                
+                # Check last two square vertex positions relative to this candidate NW/NE pair.
+                SE_tree = (NE_tree[0] + dist_right, NE_tree[1] - dist_down)  # ↓←
+                SW_tree = (SE_tree[0] - dist_down, SE_tree[1] - dist_right)  # ←↑
+                
+                # Boundary checks
+                if SE_tree[0] >= forest.shape[0] or SE_tree[1] >= forest.shape[1] or SW_tree[0] >= forest.shape[0] or SW_tree[1] >= forest.shape[1]:
+                    continue
+                if SE_tree[0] < 0 or SE_tree[1] < 0 or SW_tree[0] < 0 or SW_tree[1] < 0:
+                    continue
+                
+                if forest[SE_tree] == TREE and forest[SW_tree] == TREE:
+                    tree_squares.append(TreeSquare(NW_tree, NE_tree, SE_tree, SW_tree))
+            
+    return len(tree_squares)
 
 if __name__ == "__main__":
     input = Setup('day03_input.txt')
     
     print(f"[Part 1] Number of tree squares in map: {Part1(input)}")
     
-    #print(f"[Part 2] : {Part2(input)}")
+    print(f"[Part 2] Number of tree squares with rotation in map: {Part2(input)}")
