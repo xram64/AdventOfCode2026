@@ -25,3 +25,11 @@
 ```
 [Part 2] Total distance traveled for this rearranged program: 5455
 ```
+
+
+## 📅 Day 3
+
+### Part 1
+```
+[Part 1] Number of tree squares in map: 427
+```
